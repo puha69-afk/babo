@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2023 ESG 환경 경영 및 법규 준수 평가 보고 대시보드</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Pretendard & Inter -->
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            slate: '#0F172A',
+                            navy: '#1E293B',
+                            teal: '#0D9488',
+                            tealLight: '#CCFBF1',
+                            emerald: '#10B981',
+                            amber: '#D97706',
+                            amberLight: '#FEF3C7',
+                            crimson: '#DC2626',
+                            crimsonLight: '#FEE2E2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 커스텀 스크롤바 및 부드러운 전환 효과 */
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            overflow-x: hidden;
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+        }
+        .tab-active {
+            background-color: #0D9488;
+            color: #FFFFFF;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+        /* 차트 막대 애니메이션 */
+        @keyframes growUp {
+            from { transform: scaleY(0); }
+            to { transform: scaleY(1); }
+        }
+        .bar-animate {
+            transform-origin: bottom;
+            animation: growUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* 펄스 애니메이션 (위험 지표용) */
+        @keyframes softPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        .pulse-badge {
+            animation: softPulse 2s infinite;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-teal selection:text-white">
+
+    <!-- 상단 네비게이션 및 히어로 헤더 (Dark Navy Slate Theme) -->
+    <header class="bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] text-white border-b border-slate-800 relative overflow-hidden">
+        <!-- 배경 장식 그래픽 -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-brand-teal opacity-10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none"></div>
+        <div class="absolute bottom-0 left-10 w-72 h-72 bg-emerald-500 opacity-10 rounded-full blur-3xl translate-y-1/2 pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 relative z-10">
+            <!-- 상단 배지 및 메타 정보 -->
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-950/80 border border-teal-500/30 text-teal-300 text-xs font-semibold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-teal-400 animate-ping"></span>
+                    2023 ESG ENVIRONMENTAL COMPLIANCE REPORT
+                </div>
+                <div class="flex items-center gap-3 text-xs text-slate-400">
+                    <span class="flex items-center gap-1.5 bg-slate-800/80 px-3 py-1.5 rounded-lg border border-slate-700">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-teal-400"></i> 평가기간: 2023.01 ~ 2023.12
+                    </span>
+                    <button onclick="window.print()" class="hidden sm:flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 transition cursor-pointer">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i> 보고서 인쇄
+                    </button>
+                </div>
+            </div>
+
+            <!-- 메인 타이틀 -->
+            <div class="max-w-4xl">
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight text-white mb-3">
+                    주요 발전소 대기오염물질 배출 현황 및 <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">법규 준수 종합 평가</span>
+                </h1>
+                <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                    보령·신보령·신서천·제주·인천·세종·서울 7개 핵심 사업장 전 호기(석탄기력, 복합화력 GT, 내연기관)의 연간 배출 농도 정밀 검증, NOx 초과 원인 진단 및 2024 설비 개선 로드맵
+                </p>
+            </div>
+
+            <!-- KPI 4종 요약 카드 그리드 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mt-8">
+                <!-- KPI 1 -->
+                <div class="bg-slate-800/70 backdrop-blur-md border border-slate-700/80 rounded-2xl p-5 card-hover relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">평가 대상 핵심 사업장</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-3xl sm:text-4xl font-extrabold text-white">7</span>
+                                <span class="text-base font-semibold text-teal-400">개소</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-teal-500/10 rounded-xl border border-teal-500/20 text-teal-400">
+                            <i data-lucide="building-2" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-300 mt-3 pt-3 border-t border-slate-700/60 truncate" title="보령·신보령·신서천·제주·인천·세종·서울">
+                        보령·신보령·신서천·제주·인천·세종·서울
+                    </p>
+                </div>
+
+                <!-- KPI 2 -->
+                <div class="bg-slate-800/70 backdrop-blur-md border border-emerald-500/30 rounded-2xl p-5 card-hover relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">SOx · 먼지 기준 준수율</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-3xl sm:text-4xl font-extrabold text-emerald-400">100</span>
+                                <span class="text-base font-semibold text-emerald-300">%</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-emerald-500/15 rounded-xl border border-emerald-500/30 text-emerald-400">
+                            <i data-lucide="shield-check" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-emerald-300 mt-3 pt-3 border-t border-slate-700/60 flex items-center gap-1.5">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> 전 사업장·전 호기 기준 완전 준수
+                    </p>
+                </div>
+
+                <!-- KPI 3 -->
+                <div class="bg-slate-800/70 backdrop-blur-md border border-amber-500/40 rounded-2xl p-5 card-hover relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">NOx 허용기준 초과 발생</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-3xl sm:text-4xl font-extrabold text-amber-400">9</span>
+                                <span class="text-base font-semibold text-amber-300">건</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-amber-500/15 rounded-xl border border-amber-500/30 text-amber-400">
+                            <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-amber-200/90 mt-3 pt-3 border-t border-slate-700/60 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> 제주 내연 6건 · 과도기 단발 3건
+                    </p>
+                </div>
+
+                <!-- KPI 4 -->
+                <div class="bg-slate-800/70 backdrop-blur-md border border-rose-500/40 rounded-2xl p-5 card-hover relative overflow-hidden">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">집중 설비 개선 대상</p>
+                            <div class="flex items-baseline gap-2 mt-2">
+                                <span class="text-3xl sm:text-4xl font-extrabold text-rose-400">4</span>
+                                <span class="text-base font-semibold text-rose-300">개 호기</span>
+                            </div>
+                        </div>
+                        <div class="p-2.5 bg-rose-500/15 rounded-xl border border-rose-500/30 text-rose-400">
+                            <i data-lucide="wrench" class="w-6 h-6"></i>
+                        </div>
+                    </div>
+                    <p class="text-xs text-rose-200/90 mt-3 pt-3 border-t border-slate-700/60 truncate">
+                        제주내연1·2, 신서천1, 인천GT5, 보령7
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 스티키 탭 네비게이션 -->
+    <nav class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between py-3 overflow-x-auto no-scrollbar gap-2">
+                <div class="flex items-center gap-1.5 sm:gap-2 min-w-max">
+                    <button onclick="switchSection('all')" id="nav-all" class="nav-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> 전체 인포그래픽 보기
+                    </button>
+                    <button onclick="switchSection('sec1')" id="nav-sec1" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700">01</span> 법적 허용기준
+                    </button>
+                    <button onclick="switchSection('sec2')" id="nav-sec2" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700">02</span> 설비군별·월별 추이
+                    </button>
+                    <button onclick="switchSection('sec3')" id="nav-sec3" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700">03</span> NOx 초과 집중진단
+                    </button>
+                    <button onclick="switchSection('sec4')" id="nav-sec4" class="nav-btn text-slate-600 hover:bg-slate-100 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                        <span class="px-1.5 py-0.5 text-[10px] rounded bg-slate-200 text-slate-700">04</span> 개선 로드맵·경보체계
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 메인 대시보드 컨텐츠 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <!-- =====================================================================
+             [섹션 1] 사업장별 설비 구성 및 법적 허용기준 체계
+             ===================================================================== -->
+        <section id="sec1" class="dashboard-section scroll-mt-20">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-wider mb-1">
+                        <span class="w-6 h-0.5 bg-brand-teal"></span> PART 01 · REGULATORY FRAMEWORK
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">사업장별 설비 구성 및 법적 허용기준 체계</h2>
+                    <p class="text-sm text-slate-500 mt-1">연료원(유연탄·중유·LNG) 및 입지 환경협의에 따라 차등 적용되는 엄격한 배출 허용기준 현황</p>
+                </div>
+
+                <!-- 연료별 필터 버튼 -->
+                <div class="inline-flex bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm self-start md:self-auto">
+                    <button onclick="filterFacilities('all')" data-filter="all" class="filter-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">
+                        전체 (6그룹)
+                    </button>
+                    <button onclick="filterFacilities('coal')" data-filter="coal" class="filter-btn text-slate-600 hover:text-slate-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-slate-700"></span> 석탄(유연탄)
+                    </button>
+                    <button onclick="filterFacilities('oil')" data-filter="oil" class="filter-btn text-slate-600 hover:text-slate-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-amber-600"></span> 중유
+                    </button>
+                    <button onclick="filterFacilities('lng')" data-filter="lng" class="filter-btn text-slate-600 hover:text-slate-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-teal-500"></span> LNG
+                    </button>
+                </div>
+            </div>
+
+            <!-- 사업장 기준 카드 그리드 (JS 렌더링) -->
+            <div id="facility-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- JavaScript로 동적 생성 -->
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [섹션 2] 설비군별 배출 현황 및 제주 내연1호기 월별 NOx 추이 차트
+             ===================================================================== -->
+        <section id="sec2" class="dashboard-section scroll-mt-20">
+            <div class="mb-6">
+                <div class="inline-flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-wider mb-1">
+                    <span class="w-6 h-0.5 bg-brand-teal"></span> PART 02 · EMISSION PERFORMANCE BY UNIT TYPE
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">설비군별 배출 현황 및 제주 내연1호기 월별 NOx 추이</h2>
+                <p class="text-sm text-slate-500 mt-1">기력·복합화력(GT)·내연기관 3대 설비군 연간 운영 실적 및 집중 초과 호기 시계열 분석</p>
+            </div>
+
+            <!-- 3대 설비군 요약 카드 -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                <!-- 카드 1: 기력 발전 -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="factory" class="w-3.5 h-3.5 text-slate-600"></i> 석탄·중유 기력 발전
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">NOx 단발 초과 2건</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">SOx·먼지 완벽 제어, 과도기 NOx 일시 초과</h3>
+                        
+                        <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-3.5 mb-3">
+                            <div class="text-xs font-bold text-emerald-800 mb-1.5 flex items-center gap-1">
+                                <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> 전 호기 100% 정상 준수 실적
+                            </div>
+                            <ul class="text-xs text-emerald-900 space-y-1">
+                                <li>• <strong>보령 3~8호기:</strong> SOx 연평균 2.81~14.83 ppm 유지</li>
+                                <li>• <strong>신보령 1~2호기:</strong> 먼지 연평균 0.85~1.62 mg/Sm³</li>
+                                <li>• <strong>신서천 1호기:</strong> SOx 3.09 ppm, 먼지 0.86 mg/Sm³</li>
+                                <li>• <strong>제주 기력 2~3호기:</strong> SOx 1.62~1.66 ppm 안정</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-900 mb-1">⚠️ NOx 과도기 일시 초과 (2건)</div>
+                        <div class="text-xs text-amber-800 space-y-1">
+                            <p>• <strong>신서천 1호기(5월):</strong> 42.68 ppm <span class="text-rose-600 font-bold">(+184.5%)</span> - 재기동 저부하 SCR 예열 미달</p>
+                            <p>• <strong>보령 7호기(6월):</strong> 57.20 ppm <span class="text-amber-700 font-bold">(+14.4%)</span> - 촉매 유량 편차·연소 불균형</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 카드 2: 복합화력(GT) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="wind" class="w-3.5 h-3.5 text-teal-600"></i> 복합화력 가스터빈(GT)
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-800 text-xs font-bold">우수 준수 (예외 1건)</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-3">청정연료(LNG) 기반 전 사업장 최상위 실적</h3>
+
+                        <div class="space-y-2.5 mb-4">
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">서울 · 세종 GT</div>
+                                    <div class="text-[11px] text-slate-500">전 호기 100% 기준 준수</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-extrabold text-brand-teal">4.42~5.18</span>
+                                    <span class="text-[11px] text-slate-500 block">ppm (연평균 NOx)</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                                <div>
+                                    <div class="text-xs font-bold text-slate-800">보령 · 제주 복합</div>
+                                    <div class="text-[11px] text-slate-500">최적 연소 튜닝 운영</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-sm font-extrabold text-emerald-600">50% 이하</span>
+                                    <span class="text-[11px] text-slate-500 block">법적 허용기준 대비</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-teal-50/60 rounded-xl border border-teal-100">
+                                <div>
+                                    <div class="text-xs font-bold text-teal-900">SOx · 먼지 실적</div>
+                                    <div class="text-[11px] text-teal-700">전 GT 호기 연중 달성</div>
+                                </div>
+                                <span class="px-2 py-1 bg-teal-600 text-white text-[11px] font-bold rounded-lg">실질 배출 제로(0)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5">
+                        <div class="text-xs font-bold text-amber-900 mb-0.5">⚠️ 인천 GT5호기 예외 초과 (1건)</div>
+                        <p class="text-xs text-amber-800">11월 <strong>30.55 ppm</strong> 기록 (기준 25 ppm 대비 <span class="font-bold text-amber-700">+22.2%</span> 초과)</p>
+                    </div>
+                </div>
+
+                <!-- 카드 3: 내연기관 -->
+                <div class="bg-white rounded-2xl border-2 border-rose-200 p-6 shadow-sm card-hover flex flex-col justify-between relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-24 h-24 bg-rose-500/5 rounded-bl-full pointer-events-none"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold flex items-center gap-1.5">
+                                <i data-lucide="zap" class="w-3.5 h-3.5 text-rose-600"></i> 내연기관 (중유·디젤)
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-md bg-rose-600 text-white text-xs font-bold pulse-badge">집중 관리 (초과 6건)</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 mb-2">제주 내연1·2호기 전력 피크기 만성 초과</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            전체 NOx 초과 9건 중 <strong>66.7%(6건)</strong>가 제주 내연 설비에 집중. 하계(7~9월) 및 동계(11~12월) 전력 수요 급증 시 고부하 운전 한계 노출.
+                        </p>
+
+                        <div class="grid grid-cols-2 gap-2.5 mb-4">
+                            <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-center">
+                                <div class="text-[11px] font-semibold text-rose-700">제주 내연1호기 최고치</div>
+                                <div class="text-xl font-extrabold text-rose-600 mt-0.5">354.95 <span class="text-xs font-normal">ppm</span></div>
+                                <div class="text-[11px] text-rose-800 font-bold mt-0.5">기준 대비 +77.5%</div>
+                            </div>
+                            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-center">
+                                <div class="text-[11px] font-semibold text-amber-800">제주 내연2호기 (12월)</div>
+                                <div class="text-xl font-extrabold text-amber-600 mt-0.5">250.85 <span class="text-xs font-normal">ppm</span></div>
+                                <div class="text-[11px] text-amber-800 font-bold mt-0.5">기준 대비 +25.4%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 text-white rounded-xl p-3.5 flex items-center justify-between">
+                        <span class="text-xs text-slate-300">누적 리스크 지수 (내연1호기)</span>
+                        <span class="text-sm font-extrabold text-rose-400">CRITICAL 9.2 / 10</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 인터랙티브 막대 차트: 제주 내연1호기 2023년 월별 NOx 배출 농도 추이 -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-4 border-b border-slate-100">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-100 text-rose-700 text-xs font-bold">집중 진단 인포그래픽</span>
+                            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">제주 내연1호기 2023년 월별 NOx 배출 농도 추이</h3>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                            법적 허용기준 <strong>200.00 ppm</strong> 대비 연간 5개월(7·8·9·11·12월) 초과 발생 · 막대에 마우스를 올리거나 클릭하여 상세 수치 확인
+                        </p>
+                    </div>
+                    <!-- 범례 -->
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-semibold">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-brand-teal"></span>
+                            <span class="text-slate-600">기준 준수 (&lt; 200 ppm)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-amber-500"></span>
+                            <span class="text-slate-600">허용기준 초과 (&gt; 200 ppm)</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-sm bg-rose-600"></span>
+                            <span class="text-slate-600">최고치 초과 (12월 동시 초과)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 선택된 월 상세 인포 배너 (인터랙티브) -->
+                <div id="chart-detail-banner" class="mb-6 bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
+                    <div class="flex items-center gap-3">
+                        <div id="detail-badge" class="w-10 h-10 rounded-xl bg-rose-600 text-white font-extrabold flex items-center justify-center text-sm shrink-0">12월</div>
+                        <div>
+                            <div id="detail-title" class="text-sm font-bold text-slate-900">2023년 12월 — 연간 최고치 기록 (354.95 ppm / +77.5% 초과)</div>
+                            <div id="detail-desc" class="text-xs text-slate-600 mt-0.5">* 12월에는 제주 내연1호기(354.95 ppm)와 내연2호기(250.85 ppm, +25.4%) 동시 허용기준 초과 발생</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="text-xs text-slate-500">법적 기준: 200.00 ppm</span>
+                        <span id="detail-status" class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">기준 초과 (+154.95 ppm)</span>
+                    </div>
+                </div>
+
+                <!-- 차트 컨테이너 -->
+                <div class="relative pt-8 pb-2 px-2 sm:px-6">
+                    <!-- Y축 가이드라인 및 기준선 -->
+                    <div class="relative h-64 sm:h-72 border-b-2 border-slate-300 flex items-end justify-between gap-1.5 sm:gap-3" id="monthly-chart-bars">
+                        <!-- 300 ppm 가이드선 -->
+                        <div class="absolute left-0 right-0 border-t border-dashed border-slate-200 pointer-events-none flex justify-between items-center" style="bottom: 75%;">
+                            <span class="text-[10px] font-medium text-slate-400 -mt-4 bg-white px-1">300 ppm</span>
+                        </div>
+                        
+                        <!-- 200 ppm 법적 허용기준선 (핵심 기준선) -->
+                        <div class="absolute left-0 right-0 border-t-2 border-dashed border-rose-500 z-20 pointer-events-none flex justify-between items-center" style="bottom: 50%;">
+                            <span class="text-[11px] font-extrabold text-rose-600 -mt-5 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 shadow-xs">
+                                법적 허용기준: 200.00 ppm
+                            </span>
+                        </div>
+
+                        <!-- 100 ppm 가이드선 -->
+                        <div class="absolute left-0 right-0 border-t border-dashed border-slate-200 pointer-events-none flex justify-between items-center" style="bottom: 25%;">
+                            <span class="text-[10px] font-medium text-slate-400 -mt-4 bg-white px-1">100 ppm</span>
+                        </div>
+
+                        <!-- 막대들은 JS로 생성 -->
+                    </div>
+
+                    <!-- X축 월 레이블 -->
+                    <div id="monthly-chart-labels" class="flex items-center justify-between gap-1.5 sm:gap-3 mt-3">
+                        <!-- JS로 생성 -->
+                    </div>
+                </div>
+
+                <!-- 주석 -->
+                <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+                    <p class="flex items-center gap-1.5 text-rose-700 font-semibold">
+                        <i data-lucide="info" class="w-4 h-4 shrink-0"></i>
+                        * 12월에는 제주 내연1호기(354.95 ppm, +77.5%)와 내연2호기(250.85 ppm, +25.4%) 동시 허용기준 초과 발생
+                    </p>
+                    <span>단위: ppm (표준산소농도 보정 기준)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [섹션 3] NOx 초과 9건 집중 분석 및 엔지니어링 원인 진단
+             ===================================================================== -->
+        <section id="sec3" class="dashboard-section scroll-mt-20">
+            <div class="mb-6">
+                <div class="inline-flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-wider mb-1">
+                    <span class="w-6 h-0.5 bg-brand-teal"></span> PART 03 · EXCEEDANCE ROOT CAUSE DIAGNOSIS
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">NOx 허용기준 초과 9건 집중 분석 및 원인 진단</h2>
+                <p class="text-sm text-slate-500 mt-1">초과 발생 5개 호기 리스크 지수 평가 및 2대 핵심 엔지니어링 메커니즘 규명</p>
+            </div>
+
+            <!-- 초과 9건 상세 현황 테이블 + 리스크 시각화 카드 -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden mb-8">
+                <div class="px-6 py-4 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm sm:text-base font-bold flex items-center gap-2">
+                        <i data-lucide="file-warning" class="w-4 h-4 text-amber-400"></i>
+                        2023년 NOx 허용기준 초과 9건 상세 내역 및 사업장 리스크 평가
+                    </h3>
+                    <span class="text-xs text-slate-400">총 9건 발생 (내연 6건 / 기력 2건 / GT 1건)</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase">
+                                <th class="py-3.5 px-5">사업장 / 호기 (건수)</th>
+                                <th class="py-3.5 px-4">발생 시점</th>
+                                <th class="py-3.5 px-4 text-right">법적 기준</th>
+                                <th class="py-3.5 px-4 text-right">실제 배출 농도</th>
+                                <th class="py-3.5 px-4 text-right">초과율</th>
+                                <th class="py-3.5 px-5">누적 리스크 평가 및 지수</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 text-sm">
+                            <!-- 1. 제주 내연1호기 -->
+                            <tr class="hover:bg-rose-50/40 transition">
+                                <td class="py-4 px-5 font-bold text-slate-900">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span>
+                                        제주 내연1호기 <span class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-700">5회</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-600 font-medium">7·8·9·11·12월</td>
+                                <td class="py-4 px-4 text-right font-mono text-slate-600">200.00 ppm</td>
+                                <td class="py-4 px-4 text-right font-mono font-extrabold text-rose-600">최고 354.95 ppm</td>
+                                <td class="py-4 px-4 text-right font-bold text-rose-600">+4.8 ~ +77.5%</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-extrabold shrink-0">Critical (9.2)</span>
+                                        <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden hidden sm:block">
+                                            <div class="bg-rose-600 h-full rounded-full" style="width: 92%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 2. 제주 내연2호기 -->
+                            <tr class="hover:bg-amber-50/40 transition">
+                                <td class="py-4 px-5 font-bold text-slate-900">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-600"></span>
+                                        제주 내연2호기 <span class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">1회</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-600 font-medium">2023년 12월</td>
+                                <td class="py-4 px-4 text-right font-mono text-slate-600">200.00 ppm</td>
+                                <td class="py-4 px-4 text-right font-mono font-extrabold text-amber-600">250.85 ppm</td>
+                                <td class="py-4 px-4 text-right font-bold text-amber-600">+25.43%</td>
+                                <td class="py-4 px-5">
+                                    <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-xs font-bold">동계 피크 연쇄 초과</span>
+                                </td>
+                            </tr>
+                            <!-- 3. 신서천 1호기 -->
+                            <tr class="hover:bg-orange-50/40 transition">
+                                <td class="py-4 px-5 font-bold text-slate-900">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                                        신서천 1호기 <span class="px-2 py-0.5 text-xs rounded-full bg-orange-100 text-orange-800">1회</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-600 font-medium">2023년 05월</td>
+                                <td class="py-4 px-4 text-right font-mono text-slate-600">15.00 ppm</td>
+                                <td class="py-4 px-4 text-right font-mono font-extrabold text-orange-600">42.68 ppm</td>
+                                <td class="py-4 px-4 text-right font-bold text-orange-600">+184.53%</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-orange-500 text-white text-xs font-bold shrink-0">High Transient (6.5)</span>
+                                        <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden hidden sm:block">
+                                            <div class="bg-orange-500 h-full rounded-full" style="width: 65%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 4. 인천 GT5호기 -->
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-4 px-5 font-bold text-slate-900">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                                        인천 GT5호기 <span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700">1회</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-600 font-medium">2023년 11월</td>
+                                <td class="py-4 px-4 text-right font-mono text-slate-600">25.00 ppm</td>
+                                <td class="py-4 px-4 text-right font-mono font-bold text-slate-800">30.55 ppm</td>
+                                <td class="py-4 px-4 text-right font-bold text-amber-600">+22.20%</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 text-xs font-bold shrink-0">Moderate (3.0)</span>
+                                        <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden hidden sm:block">
+                                            <div class="bg-amber-400 h-full rounded-full" style="width: 30%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            <!-- 5. 보령 7호기 -->
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-4 px-5 font-bold text-slate-900">
+                                    <div class="flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full bg-teal-500"></span>
+                                        보령 7호기 <span class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-700">1회</span>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-600 font-medium">2023년 06월</td>
+                                <td class="py-4 px-4 text-right font-mono text-slate-600">50.00 ppm</td>
+                                <td class="py-4 px-4 text-right font-mono font-bold text-slate-800">57.20 ppm</td>
+                                <td class="py-4 px-4 text-right font-bold text-teal-600">+14.40%</td>
+                                <td class="py-4 px-5">
+                                    <div class="flex items-center gap-3">
+                                        <span class="px-2.5 py-1 rounded-md bg-teal-100 text-teal-800 text-xs font-bold shrink-0">Low-Moderate (2.5)</span>
+                                        <div class="w-24 bg-slate-200 rounded-full h-2 overflow-hidden hidden sm:block">
+                                            <div class="bg-teal-500 h-full rounded-full" style="width: 25%"></div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 2대 핵심 발생 메커니즘 비교 인포그래픽 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- 패턴 A -->
+                <div class="bg-gradient-to-br from-rose-50 via-white to-rose-50/40 rounded-2xl border-2 border-rose-200 p-6 sm:p-7 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-extrabold tracking-wide">패턴 A · 만성·계절적 피크 초과</span>
+                        <span class="text-sm font-extrabold text-rose-700">제주 내연 1·2호기 (6건)</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-4">고부하 운전 시 탈질(SCR) 효율 급감 및 촉매 피독</h3>
+
+                    <div class="space-y-3.5">
+                        <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="thermometer-sun" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">1. 최적 반응 온도 창 이탈</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    하·동계 전력 피크 고부하 운전 시 배기가스 온도가 SCR 촉매 적정 반응 창(<strong>320~400℃</strong>)을 초과하여 탈질 효율 급격히 저하
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="flask-conical-off" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">2. 중유 연소 부산물에 의한 촉매 피독</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    중유 내 황(S)·바나듐(V) 성분이 촉매 표면에 부착·침적되면서 촉매 활성점 비활성화(Poisoning) 가속
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">3. 환원제(요소수) 주입 제어 한계</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    촉매 활성 저하 상태에서 환원제 과다 분사 시 미반응 암모니아 슬립(NH₃ Slip) 및 후단 설비 부식 우려로 분사량 제한
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 패턴 B -->
+                <div class="bg-gradient-to-br from-amber-50 via-white to-teal-50/40 rounded-2xl border-2 border-amber-200 p-6 sm:p-7 shadow-sm relative overflow-hidden">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="px-3 py-1 rounded-lg bg-amber-600 text-white text-xs font-extrabold tracking-wide">패턴 B · 과도기·단발성 기습 초과</span>
+                        <span class="text-sm font-extrabold text-amber-800">신서천1 · 보령7 · 인천GT5 (3건)</span>
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-4">기동·부하 변동 과도 구간의 비정상 운전 조건 발생</h3>
+
+                    <div class="space-y-3.5">
+                        <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
+                                신서천1
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">재기동 저부하 구간 SCR 예열 온도 미달</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    기동 초기 배기가스 온도가 최소 촉매 활성화 온도(<strong>300℃</strong>)에 도달하기 전 연소 부하 상승으로 일시적 NOx 급등 (15ppm 엄격 기준 초과)
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
+                                보령7
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">보일러 공기 배분 불균형 및 탈질 유량 편차</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    과잉 공기 유입에 따른 국부 고온 연소(Thermal NOx 증가) 및 SCR 덕트 내 암모니아 분배 편차 발생
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-2xs flex items-start gap-3.5">
+                            <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-xs">
+                                인천GT5
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-slate-900">기동 시 DLN 예혼합 모드 전환 지연</h4>
+                                <p class="text-xs text-slate-600 mt-1 leading-relaxed">
+                                    가스터빈 출력 상승 과정에서 확산 연소(Diffusion)에서 저NOx 예혼합(DLN Premix) 모드로의 절체 타이밍 지연으로 단발 초과
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             [섹션 4] 우선순위별 설비 개선 로드맵 & 3단계 조기 경보 프로세스
+             ===================================================================== -->
+        <section id="sec4" class="dashboard-section scroll-mt-20 pb-8">
+            <div class="mb-6">
+                <div class="inline-flex items-center gap-2 text-brand-teal font-bold text-xs uppercase tracking-wider mb-1">
+                    <span class="w-6 h-0.5 bg-brand-teal"></span> PART 04 · IMPROVEMENT ROADMAP & EARLY WARNING SYSTEM
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">우선순위별 설비 개선 로드맵 및 상시 조기 경보 체계</h2>
+                <p class="text-sm text-slate-500 mt-1">투자 효율성(CapEx/OpEx)을 고려한 4대 집중 개선 대책 및 전사적 3단계 예방 통제 프로세스</p>
+            </div>
+
+            <!-- 4순위 설비 개선 로드맵 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+                <!-- 1순위 -->
+                <div class="bg-white rounded-2xl border-t-4 border-t-rose-600 border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-rose-600 text-white text-xs font-extrabold">1순위 · 최우선</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">High CapEx</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mb-2">제주 내연 1·2호기</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            고내열 신형 SCR 촉매 모듈 전면 교체 및 배기가스 열교환기 냉각 성능 튜닝으로 적정 반응 온도 확보
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-semibold">개선 목표 농도 (기준 200 ppm)</div>
+                        <div class="text-sm font-extrabold text-rose-600 flex items-center gap-1.5 mt-0.5">
+                            <i data-lucide="target" class="w-4 h-4"></i> 140 ppm 이하 상시 제어
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2순위 -->
+                <div class="bg-white rounded-2xl border-t-4 border-t-orange-500 border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-orange-500 text-white text-xs font-extrabold">2순위 · 핵심</span>
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-bold">Mid CapEx</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mb-2">신서천 1호기</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            SCR 촉매 반응 온도 연동 인터락(Interlock) 로직 구축 및 재기동 저부하 승온·예열 운전 공정 표준화
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-semibold">개선 목표 농도 (기준 15 ppm)</div>
+                        <div class="text-sm font-extrabold text-orange-600 flex items-center gap-1.5 mt-0.5">
+                            <i data-lucide="target" class="w-4 h-4"></i> 10 ppm 이하 완전 준수
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3순위 -->
+                <div class="bg-white rounded-2xl border-t-4 border-t-amber-500 border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-amber-500 text-white text-xs font-extrabold">3순위 · 운영개선</span>
+                            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[11px] font-bold">OpEx 중심</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mb-2">인천 GT5호기</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            가스터빈 DLN 연소기 정밀 튜닝 및 기동 과도구간 공기-연료비(A/F) 제어 알고리즘 최적화
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-semibold">개선 목표 농도 (기준 25 ppm)</div>
+                        <div class="text-sm font-extrabold text-amber-600 flex items-center gap-1.5 mt-0.5">
+                            <i data-lucide="target" class="w-4 h-4"></i> 15 ppm 이하 연중 유지
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4순위 -->
+                <div class="bg-white rounded-2xl border-t-4 border-t-brand-teal border border-slate-200 p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-md bg-brand-teal text-white text-xs font-extrabold">4순위 · 예방통제</span>
+                            <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-700 text-[11px] font-bold">OpEx 중심</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 mb-2">보령 7호기</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed mb-4">
+                            보일러 과잉공기(OFA) 배분 밸런싱 최적화 및 운전원 사내 경고 알람 기준을 35 ppm으로 선제 하향
+                        </p>
+                    </div>
+                    <div class="pt-3 border-t border-slate-100">
+                        <div class="text-[11px] text-slate-400 font-semibold">개선 목표 농도 (기준 50 ppm)</div>
+                        <div class="text-sm font-extrabold text-brand-teal flex items-center gap-1.5 mt-0.5">
+                            <i data-lucide="target" class="w-4 h-4"></i> 35 ppm 이내 원천 통제
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3단계 조기 경보 프로세스 플로우 인포그래픽 -->
+            <div class="bg-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg border border-slate-800">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-bold text-teal-400 uppercase tracking-wider">REAL-TIME CEMS CONTROL FLOW</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-white mt-1">전사적 대기오염물질 3단계 조기 경보 프로세스</h3>
+                    </div>
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-slate-300">
+                        <i data-lucide="activity" class="w-4 h-4 text-emerald-400"></i> 굴뚝원격감시체계(TMS) 실시간 연동
+                    </span>
+                </div>
+
+                <!-- 3단계 플로우 그리드 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 relative">
+                    <!-- 1단계: 관심 -->
+                    <div class="bg-slate-800/90 border border-teal-500/40 rounded-2xl p-5 relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-teal-500 text-slate-950 font-black flex items-center justify-center text-sm">1</span>
+                                <span class="text-base font-extrabold text-teal-300">관심 단계</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-teal-500/20 text-teal-300 text-xs font-extrabold border border-teal-500/30">
+                                법적 기준 60% 도달
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            CEMS 실시간 농도 추이 모니터링 강화 및 보일러·터빈 연소 공기비, 촉매 전단 온도 등 핵심 운전 변수 집중 점검
+                        </p>
+                        <!-- 화살표 아이콘 (데스크탑) -->
+                        <div class="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-slate-700 border border-slate-600 items-center justify-center text-slate-300">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- 2단계: 주의 -->
+                    <div class="bg-slate-800/90 border border-amber-500/50 rounded-2xl p-5 relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm">2</span>
+                                <span class="text-base font-extrabold text-amber-300">주의 단계</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold border border-amber-500/30">
+                                법적 기준 80% 도달
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            탈질설비(SCR) 환원제(요소수/암모니아) 투입량 즉시 증대 및 연소 균형 자동 튜닝 가동으로 농도 상승 억제
+                        </p>
+                        <!-- 화살표 아이콘 (데스크탑) -->
+                        <div class="hidden lg:flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-7 h-7 rounded-full bg-slate-700 border border-slate-600 items-center justify-center text-slate-300">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+
+                    <!-- 3단계: 심각 -->
+                    <div class="bg-slate-800/90 border border-rose-500/60 rounded-2xl p-5 relative">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-full bg-rose-600 text-white font-black flex items-center justify-center text-sm">3</span>
+                                <span class="text-base font-extrabold text-rose-400">심각 단계</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-extrabold border border-rose-500/40">
+                                법적 기준 90% 도달
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                            발전 출력 즉각 감발(Load Down) 조치 및 비상 환경방지 인터락 강제 개입을 통한 법적 허용기준 초과 원천 차단
+                        </p>
+                    </div>
+                </div>
+
+                <!-- 피크 시즌 전 예방 정비 정례화 배너 -->
+                <div class="mt-6 bg-gradient-to-r from-teal-900/80 via-emerald-900/70 to-teal-900/80 border border-teal-500/40 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div class="flex items-center gap-3.5">
+                        <div class="w-11 h-11 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center text-teal-300 shrink-0">
+                            <i data-lucide="calendar-check-2" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <div class="text-xs font-bold text-teal-300 uppercase tracking-wide">PREVENTIVE MAINTENANCE STANDARDIZATION</div>
+                            <div class="text-sm sm:text-base font-extrabold text-white mt-0.5">
+                                피크 시즌(6월 · 11월) 전 전 호기 방지시설 종합 진단 및 6개월 주기 촉매 피독 샘플링 정례화
+                            </div>
+                        </div>
+                    </div>
+                    <span class="px-3.5 py-2 rounded-xl bg-teal-400 text-slate-950 text-xs font-extrabold shrink-0">
+                        법규 준수율 100% 달성 목표
+                    </span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-slate-200 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <div class="flex items-center gap-2 font-semibold text-slate-700">
+                <span class="w-2 h-2 rounded-full bg-brand-teal"></span>
+                2023 ESG 환경 경영 및 법규 준수 평가 보고 — 지속가능한 친환경 발전소 구현
+            </div>
+            <div>데이터 기준: 2023년 연간 굴뚝원격감시체계(TMS) 및 자가측정 검증 실적</div>
+        </div>
+    </footer>
+
+    <!-- 인터랙티브 스크립트 -->
+    <script>
+        // 1. 사업장별 설비 구성 및 법적 허용기준 데이터
+        const facilitiesData = [
+            {
+                name: '보령 3~6 / 7~8호기',
+                fuelType: 'coal',
+                fuelLabel: '유연탄 (석탄기력)',
+                badgeColor: 'bg-slate-800 text-white',
+                borderColor: 'border-slate-200',
+                sox: '60 / 50 ppm',
+                nox: '70 / 50 ppm',
+                dust: '12 / 10 mg/Sm³',
+                tag: '표준 및 강화 석탄 기준',
+                tagColor: 'bg-slate-100 text-slate-700'
+            },
+            {
+                name: '신보령 1~2호기',
+                fuelType: 'coal',
+                fuelLabel: '유연탄 (USC 기력)',
+                badgeColor: 'bg-slate-700 text-white',
+                borderColor: 'border-slate-200',
+                sox: '50.00 ppm',
+                nox: '50.00 ppm',
+                dust: '10.00 mg/Sm³',
+                tag: '신규 대용량 USC 기준',
+                tagColor: 'bg-blue-50 text-blue-700'
+            },
+            {
+                name: '신서천 1호기',
+                fuelType: 'coal',
+                fuelLabel: '유연탄 (최신 USC)',
+                badgeColor: 'bg-indigo-900 text-white',
+                borderColor: 'border-indigo-200',
+                sox: '25.00 ppm',
+                nox: '15.00 ppm',
+                dust: '5.00 mg/Sm³',
+                tag: '최상위 엄격 환경협의 기준',
+                tagColor: 'bg-indigo-50 text-indigo-700'
+            },
+            {
+                name: '제주 기력 / 내연',
+                fuelType: 'oil',
+                fuelLabel: '중유 (기력·디젤)',
+                badgeColor: 'bg-amber-600 text-white',
+                borderColor: 'border-amber-200',
+                sox: '140 / 25 ppm',
+                nox: '90 / 200 ppm',
+                dust: '20.00 mg/Sm³',
+                tag: '도서 지역 중유 설비 기준',
+                tagColor: 'bg-amber-50 text-amber-800'
+            },
+            {
+                name: '인천 · 세종 GT',
+                fuelType: 'lng',
+                fuelLabel: 'LNG (가스터빈)',
+                badgeColor: 'bg-brand-teal text-white',
+                borderColor: 'border-teal-200',
+                sox: '20.00 ppm',
+                nox: '25.00 ppm',
+                dust: '10.00 mg/Sm³',
+                tag: '수도권·도심 청정연료 기준',
+                tagColor: 'bg-teal-50 text-teal-800'
+            },
+            {
+                name: '서울 GT / 제주 복합',
+                fuelType: 'lng',
+                fuelLabel: 'LNG (복합화력)',
+                badgeColor: 'bg-emerald-600 text-white',
+                borderColor: 'border-emerald-200',
+                sox: '20 / 15 ppm',
+                nox: '20.00 ppm',
+                dust: '10.00 mg/Sm³',
+                tag: '도심 지하화 및 청정 복합',
+                tagColor: 'bg-emerald-50 text-emerald-800'
+            }
+        ];
+
+        // 사업장 기준 카드 렌더링 함수
+        function renderFacilities(filter = 'all') {
+            const grid = document.getElementById('facility-grid');
+            const filtered = filter === 'all' 
+                ? facilitiesData 
+                : facilitiesData.filter(item => item.fuelType === filter);
+
+            grid.innerHTML = filtered.map(item => `
+                <div class="bg-white rounded-2xl border ${item.borderColor} p-5 shadow-sm card-hover flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="px-2.5 py-1 rounded-lg ${item.badgeColor} text-xs font-bold">${item.fuelLabel}</span>
+                            <span class="px-2.5 py-0.5 rounded-full ${item.tagColor} text-[11px] font-bold">${item.tag}</span>
+                        </div>
+                        <h3 class="text-lg font-extrabold text-slate-900 mb-4">${item.name}</h3>
+                    </div>
+                    
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center">
+                        <div class="bg-slate-50 rounded-xl p-2.5">
+                            <div class="text-[11px] font-semibold text-slate-400">SOx 기준</div>
+                            <div class="text-xs sm:text-sm font-extrabold text-slate-800 mt-1">${item.sox}</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5">
+                            <div class="text-[11px] font-semibold text-slate-400">NOx 기준</div>
+                            <div class="text-xs sm:text-sm font-extrabold text-brand-teal mt-1">${item.nox}</div>
+                        </div>
+                        <div class="bg-slate-50 rounded-xl p-2.5">
+                            <div class="text-[11px] font-semibold text-slate-400">먼지 기준</div>
+                            <div class="text-xs sm:text-sm font-extrabold text-slate-800 mt-1">${item.dust}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 연료 필터 버튼 클릭 핸들러
+        function filterFacilities(type) {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.filter === type) {
+                    btn.className = 'filter-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1';
+                } else {
+                    btn.className = 'filter-btn text-slate-600 hover:text-slate-900 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-1';
+                }
+            });
+            renderFacilities(type);
+        }
+
+        // 2. 제주 내연1호기 2023년 월별 NOx 데이터 (법적 기준 200 ppm)
+        const monthlyNoxData = [
+            { month: '1월', val: 132, exact: '132.00', exceed: false, note: '동계 안정 운전 구간 (기준 대비 66.0% 수준 유지)' },
+            { month: '2월', val: 107, exact: '107.00', exceed: false, note: '정상 운전 구간 (기준 대비 53.5% 수준 양호)' },
+            { month: '3월', val: 100, exact: '100.00', exceed: false, note: '연중 최저 배출 농도 기록 (기준 대비 50.0%)' },
+            { month: '4월', val: 116, exact: '116.00', exceed: false, note: '춘계 경부하 안정 제어 구간' },
+            { month: '5월', val: 135, exact: '135.00', exceed: false, note: '정상 범위 내 안정적 SCR 탈질 운영' },
+            { month: '6월', val: 176, exact: '176.00', exceed: false, note: '초하계 부하 상승 시작 (기준 88% 도달, 주의 필요)' },
+            { month: '7월', val: 210, exact: '210.00', exceed: true, note: '하계 냉방 전력 피크 진입 — 허용기준 5.0% 초과 발생' },
+            { month: '8월', val: 285, exact: '285.00', exceed: true, note: '폭염 고부하 연속 운전 — 촉매 반응 온도 이탈 (+42.5% 초과)' },
+            { month: '9월', val: 328, exact: '328.00', exceed: true, note: '늦더위 피크 및 촉매 활성 저하 심화 (+64.0% 초과)' },
+            { month: '10월', val: 161, exact: '161.00', exceed: false, note: '추계 부하 완화 및 정비 후 정상 범위 복귀' },
+            { month: '11월', val: 251, exact: '251.00', exceed: true, note: '초동계 난방 수요 급증으로 재초과 발생 (+25.5% 초과)' },
+            { month: '12월*', val: 355, exact: '354.95', exceed: true, isPeak: true, note: '* 12월에는 제주 내연1호기(354.95 ppm, +77.5%)와 내연2호기(250.85 ppm, +25.4%) 동시 허용기준 초과 발생' }
+        ];
+
+        // 차트 렌더링 함수
+        function renderMonthlyChart() {
+            const barsContainer = document.getElementById('monthly-chart-bars');
+            const labelsContainer = document.getElementById('monthly-chart-labels');
+            const maxScale = 400; // 200 ppm 기준선이 정확히 50% 높이에 오도록 400을 최댓값 설정
+
+            // 기존 가이드선 보존 후 막대 추가
+            const existingGuides = barsContainer.innerHTML;
+            
+            const barsHtml = monthlyNoxData.map((d, idx) => {
+                const heightPct = Math.min((d.val / maxScale) * 100, 100);
+                let barColor = 'bg-brand-teal hover:bg-teal-500';
+                let textColor = 'text-slate-700';
+                
+                if (d.isPeak) {
+                    barColor = 'bg-rose-600 hover:bg-rose-500 ring-2 ring-rose-300';
+                    textColor = 'text-rose-600 font-extrabold';
+                } else if (d.exceed) {
+                    barColor = 'bg-amber-500 hover:bg-amber-400';
+                    textColor = 'text-amber-600 font-extrabold';
+                }
+
+                return `
+                    <div onclick="selectMonth(${idx})" onmouseenter="selectMonth(${idx})" 
+                         class="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer z-10 relative">
+                        <!-- 수치 라벨 -->
+                        <span class="text-[11px] sm:text-xs font-bold ${textColor} mb-1.5 transition-transform group-hover:-translate-y-1">
+                            ${d.val}
+                        </span>
+                        <!-- 막대 -->
+                        <div class="w-full max-w-[44px] ${barColor} rounded-t-lg bar-animate transition-all duration-200 shadow-xs"
+                             style="height: ${heightPct}%; animation-delay: ${idx * 40}ms;">
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            barsContainer.innerHTML = existingGuides + barsHtml;
+
+            labelsContainer.innerHTML = monthlyNoxData.map((d, idx) => {
+                const labelStyle = d.exceed ? 'text-amber-700 font-extrabold' : 'text-slate-600 font-semibold';
+                return `
+                    <div onclick="selectMonth(${idx})" class="flex-1 text-center text-xs ${labelStyle} cursor-pointer hover:text-slate-900">
+                        ${d.month}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 월별 막대 선택 시 상단 배너 업데이트
+        function selectMonth(idx) {
+            const d = monthlyNoxData[idx];
+            const badge = document.getElementById('detail-badge');
+            const title = document.getElementById('detail-title');
+            const desc = document.getElementById('detail-desc');
+            const status = document.getElementById('detail-status');
+            const banner = document.getElementById('chart-detail-banner');
+
+            badge.textContent = d.month.replace('*', '');
+            desc.textContent = d.note;
+
+            if (d.exceed) {
+                const diff = (parseFloat(d.exact) - 200).toFixed(2);
+                const pct = ((diff / 200) * 100).toFixed(1);
+                
+                badge.className = `w-10 h-10 rounded-xl ${d.isPeak ? 'bg-rose-600' : 'bg-amber-500'} text-white font-extrabold flex items-center justify-center text-sm shrink-0`;
+                banner.className = `mb-6 ${d.isPeak ? 'bg-rose-50/80 border-rose-200' : 'bg-amber-50/80 border-amber-200'} border rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all`;
+                title.textContent = `2023년 ${d.month} — 배출 농도 ${d.exact} ppm (+${pct}% 초과)`;
+                status.className = `px-3 py-1 rounded-full ${d.isPeak ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'} text-xs font-extrabold`;
+                status.textContent = `기준 초과 (+${diff} ppm)`;
+            } else {
+                const margin = (200 - parseFloat(d.exact)).toFixed(2);
+                badge.className = 'w-10 h-10 rounded-xl bg-brand-teal text-white font-extrabold flex items-center justify-center text-sm shrink-0';
+                banner.className = 'mb-6 bg-teal-50/60 border border-teal-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all';
+                title.textContent = `2023년 ${d.month} — 배출 농도 ${d.exact} ppm (법적 기준 정상 준수)`;
+                status.className = 'px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-extrabold';
+                status.textContent = `기준 이내 (-${margin} ppm 여유)`;
+            }
+        }
+
+        // 3. 상단 섹션 탭 전환 핸들러
+        function switchSection(target) {
+            // 버튼 스타일 업데이트
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+            });
+            const activeBtn = document.getElementById(`nav-${target}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+            }
+
+            // 섹션 표시 제어
+            const sections = document.querySelectorAll('.dashboard-section');
+            if (target === 'all') {
+                sections.forEach(sec => sec.classList.remove('hidden'));
+            } else {
+                sections.forEach(sec => {
+                    if (sec.id === target) {
+                        sec.classList.remove('hidden');
+                    } else {
+                        sec.classList.add('hidden');
+                    }
+                });
+            }
+        }
+
+        // 초기화 실행
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderFacilities('all');
+            renderMonthlyChart();
+        });
+    </script>
+</body>
+</html>
